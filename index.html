@@ -1543,7 +1543,7 @@ body.com-pedido{padding-bottom:96px}
         <h1>Soluções digitais para o seu <span class="hl">negócio.</span></h1>
         <p class="lede">Seu cliente agenda, junta selos e volta: cartão de fidelidade, agendamento, catálogo e cardápio digital no site próprio do seu estabelecimento — sem cartão de papel, instalado no celular do cliente.</p>
         <div class="hero-ctas">
-          <a class="btn btn-green" href="https://www.instagram.com/sougyri/" target="_blank" rel="noopener">Pedir demonstração →</a>
+          <a class="btn btn-green" href="https://wa.me/5571984393322?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Gyri%20e%20quero%20pedir%20uma%20demonstra%C3%A7%C3%A3o%20para%20o%20meu%20estabelecimento." target="_blank" rel="noopener">Pedir demonstração →</a>
           <a class="btn btn-outline" href="#catalogo">Ver serviços →</a>
         </div>
         <div class="trust">
@@ -2008,7 +2008,7 @@ body.com-pedido{padding-bottom:96px}
       <h2>Fale com a Gyrí <em>agora mesmo.</em></h2>
       <p>Peça uma demonstração. Salvador, Lauro de Freitas e região · entrega em 5 a 7 dias úteis.</p>
       <div class="final-btns">
-        <a class="btn btn-wa" href="https://wa.me/5571984393322?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Gyr%C3%AD%20e%20quero%20uma%20demonstra%C3%A7%C3%A3o%20para%20o%20meu%20estabelecimento." target="_blank" rel="noopener">
+        <a class="btn btn-wa" href="https://wa.me/5571984393322?text=Ol%C3%A1!%20Vi%20o%20site%20da%20Gyri%20e%20quero%20uma%20demonstra%C3%A7%C3%A3o%20para%20o%20meu%20estabelecimento." target="_blank" rel="noopener">
           <svg aria-hidden="true"><use href="#wa-icon"/></svg>Chamar no WhatsApp
         </a>
         <a class="btn btn-ig" href="https://www.instagram.com/sougyri/" target="_blank" rel="noopener">
@@ -2088,8 +2088,8 @@ body.com-pedido{padding-bottom:96px}
   <div class="legal-in">
     <h2 id="cookies-titulo">Cookies</h2>
     <p class="legal-date">Gyrí · atualizado em dezembro de 2026</p>
-    <p>Este site usa apenas recursos necessários para funcionar e lembrar a sua escolha sobre este aviso durante a visita. Não usamos cookies de publicidade.</p>
-    <p>Você pode recusar sem prejuízo: a navegação continua normalmente. Para mudar de ideia, é só recarregar a página.</p>
+    <p>Este site usa apenas recursos necessários para funcionar e lembrar a sua escolha sobre este aviso neste aparelho, para não perguntar de novo nas próximas visitas. Não usamos cookies de publicidade.</p>
+    <p>Você pode recusar sem prejuízo: a navegação continua normalmente. A escolha fica guardada até você limpar os dados do navegador ou esta política mudar.</p>
   </div>
 </dialog>
 
@@ -2359,11 +2359,29 @@ body.com-pedido{padding-bottom:96px}
     d.querySelector('[data-close]').addEventListener('click',function(){d.close();});
     d.addEventListener('click',function(e){if(e.target===d)d.close();});
   });
+  /* cookies: a escolha fica guardada no aparelho e o aviso só aparece
+     uma vez; volta apenas se a pessoa limpar os dados do navegador
+     ou se a versão da política mudar (subir COOKIE_VERSAO) */
   var cookieBar=document.getElementById('cookie-bar');
-  cookieBar.hidden=false;
-  function hideCookies(){cookieBar.hidden=true;}
-  document.getElementById('cookie-accept').addEventListener('click',hideCookies);
-  document.getElementById('cookie-refuse').addEventListener('click',hideCookies);
+  var COOKIE_VERSAO='1';
+  var COOKIE_CHAVE='gyri-cookies-v'+COOKIE_VERSAO;
+  function lerEscolhaCookies(){
+    try{
+      var salvo=window.localStorage.getItem(COOKIE_CHAVE);
+      if(salvo==='aceito'||salvo==='recusado')return salvo;
+    }catch(e){}
+    var m=document.cookie.match(/(?:^|;\s*)gyri_cookies=([^;]*)/);
+    if(m){var v=decodeURIComponent(m[1]);if(v===COOKIE_VERSAO+':aceito'||v===COOKIE_VERSAO+':recusado')return v.split(':')[1];}
+    return null;
+  }
+  function guardarEscolhaCookies(escolha){
+    try{window.localStorage.setItem(COOKIE_CHAVE,escolha);}catch(e){}
+    try{document.cookie='gyri_cookies='+encodeURIComponent(COOKIE_VERSAO+':'+escolha)+'; max-age=31536000; path=/; SameSite=Lax';}catch(e){}
+    cookieBar.hidden=true;
+  }
+  if(!lerEscolhaCookies())cookieBar.hidden=false;
+  document.getElementById('cookie-accept').addEventListener('click',function(){guardarEscolhaCookies('aceito');});
+  document.getElementById('cookie-refuse').addEventListener('click',function(){guardarEscolhaCookies('recusado');});
 
 })();
 </script>
